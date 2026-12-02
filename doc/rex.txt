@@ -1,0 +1,89 @@
+*rex.txt*  Neovim integration with the Rex terminal
+
+==============================================================================
+CONTENTS                                                        *rex-contents*
+
+  1. Introduction ........................................ |rex-intro|
+  2. Setup ............................................... |rex-setup|
+  3. Commands ............................................ |rex-commands|
+  4. Keymaps ............................................. |rex-keymaps|
+  5. Lua API ............................................. |rex-api|
+
+==============================================================================
+1. INTRODUCTION                                                    *rex-intro*
+
+rex.nvim drives the Rex terminal through the `rex` CLI: a runner pane next to
+the editor, quickfix from its output, seamless window/pane navigation and
+opening files in new Rex panes.
+
+Keymaps and autoread are only set up inside Rex (`$REX_SESSION` and
+`$REX_BLOCK` set). Commands exist everywhere but warn outside Rex.
+
+==============================================================================
+2. SETUP                                                           *rex-setup*
+
+>lua
+  require("rex").setup({
+    runner = { split = "below", ratio = 30 },
+    test_cmds = { go = "go test ./...", rust = "cargo test" },
+  })
+<
+`runner.split`     side of the editor pane to open the runner on:
+                   "below", "above", "left" or "right".
+`runner.ratio`     runner size in percent.
+`test_cmds`        filetype -> command used by |rex-keymaps| `<leader>rt`.
+                   Unknown filetypes prompt for a command.
+
+==============================================================================
+3. COMMANDS                                                     *rex-commands*
+
+:RexRun [cmd]                                                        *:RexRun*
+    Run {cmd} in the runner pane, creating it if needed. Without {cmd},
+    reruns the last command.
+
+:RexRerun                                                          *:RexRerun*
+    Rerun the last command.
+
+:[range]RexSend [text]                                              *:RexSend*
+    Send [text], or the lines in [range], to the runner and press Enter.
+
+:RexQuickfix                                                    *:RexQuickfix*
+    Load the runner's screen and scrollback into the quickfix list.
+
+:RexFocus                                                          *:RexFocus*
+    Focus the runner pane.
+
+:RexClose                                                          *:RexClose*
+    Close the runner pane.
+
+:RexSplit [dir] [file]                                             *:RexSplit*
+    Open [file] (default: current file) in a new Rex pane running nvim.
+    [dir] is "right" (default), "left", "above" or "below".
+
+==============================================================================
+4. KEYMAPS                                                       *rex-keymaps*
+
+  <C-h/j/k/l>   move to the neighbouring window, or Rex pane at the edge
+  <leader>rr    run a command          <leader>rq    output to quickfix
+  <leader>rl    rerun last command     <leader>rf    focus runner pane
+  <leader>rt    run tests              <leader>rk    close runner pane
+  <leader>rs    send line/selection    <leader>rv    file in pane (right)
+                                       <leader>rh    file in pane (below)
+
+==============================================================================
+5. LUA API                                                           *rex-api*
+
+All functions live in `require("rex")`:
+
+  active()            true inside Rex
+  run(cmd)            run a command in the runner
+  rerun()             rerun the last command
+  send(text)          type text into the runner and press Enter
+  runner()            runner block id, creating the pane if needed
+  quickfix()          runner output to quickfix
+  focus_runner()      focus the runner pane
+  close_runner()      close the runner pane
+  split(dir, file)    open a file in a new Rex pane
+  navigate(key)       window/pane navigation for "h", "j", "k", "l"
+
+ vim:tw=78:ts=8:ft=help:norl:
